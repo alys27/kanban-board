@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Lövhə</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="board-frame">
+
+    <header class="board-header">
+      <div class="title-block">
+        <h1>Kanban Lövhə</h1>
+        <p class="tagline">Tapşırıqları sürüşdür, önəm ver, vaxtında bitir.</p>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Tapşırıq axtar…" autocomplete="off">
+
+        <select id="priorityFilter">
+          <option value="all">Bütün prioritetlər</option>
+          <option value="high">Yüksək</option>
+          <option value="medium">Orta</option>
+          <option value="low">Aşağı</option>
+        </select>
+
+        <button type="button" id="addTaskBtn">+ Yeni tapşırıq</button>
+      </div>
+    </header>
+
+    <main class="board" id="board">
+
+      <section class="column" data-column="todo">
+        <div class="column-header">
+          <h2>Gözləmədə</h2>
+          <span class="count" id="countTodo">0</span>
+        </div>
+        <div class="card-list" id="listTodo"></div>
+      </section>
+
+      <section class="column" data-column="doing">
+        <div class="column-header">
+          <h2>İcra olunur</h2>
+          <span class="count" id="countDoing">0</span>
+        </div>
+        <div class="card-list" id="listDoing"></div>
+      </section>
+
+      <section class="column" data-column="done">
+        <div class="column-header">
+          <h2>Tamamlandı</h2>
+          <span class="count" id="countDone">0</span>
+        </div>
+        <div class="card-list" id="listDone"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Add / edit task modal -->
+  <div class="modal-overlay" id="taskModal" hidden>
+    <div class="modal-card">
+      <h2 id="modalTitle">Yeni tapşırıq</h2>
+
+      <form id="taskForm">
+        <label class="field">
+          <span>Başlıq</span>
+          <input type="text" id="taskTitle" required maxlength="120">
+        </label>
+
+        <label class="field">
+          <span>Təsvir (istəyə bağlı)</span>
+          <textarea id="taskDesc" rows="3" maxlength="400"></textarea>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Prioritet</span>
+            <select id="taskPriority">
+              <option value="high">Yüksək</option>
+              <option value="medium" selected>Orta</option>
+              <option value="low">Aşağı</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Sütun</span>
+            <select id="taskColumn">
+              <option value="todo">Gözləmədə</option>
+              <option value="doing">İcra olunur</option>
+              <option value="done">Tamamlandı</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="form-error" id="formError" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelBtn">Ləğv et</button>
+          <button type="submit" id="saveBtn">Yadda saxla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirm modal -->
+  <div class="modal-overlay" id="deleteModal" hidden>
+    <div class="modal-card modal-card--small">
+      <h2>Tapşırığı sil?</h2>
+      <p>Bu əməliyyat geri qaytarıla bilməz.</p>
+      <div class="modal-actions">
+        <button type="button" id="deleteCancelBtn">Ləğv et</button>
+        <button type="button" id="deleteConfirmBtn">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

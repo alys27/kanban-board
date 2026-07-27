@@ -43,6 +43,7 @@
   let nextId = 5;       // next free id for newly added tasks
   let editingId = null;   // id of task open in the modal (null = "add" mode)
   let deletingId = null;  // id of task pending delete confirmation
+  let draggedId = null;   // id of task currently being dragged
 
   function render() {
     COLUMNS.forEach(col => {
@@ -63,6 +64,18 @@
     card.className = 'task-card';
     card.dataset.id = task.id;
     card.dataset.priority = task.priority;
+    card.draggable = true;
+
+    card.addEventListener('dragstart', e => {
+      draggedId = task.id;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(task.id));
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      draggedId = null;
+    });
 
     const title = document.createElement('h3');
     title.textContent = task.title;
@@ -127,6 +140,35 @@
     if (index !== -1) tasks.splice(index, 1);
     render();
   }
+
+  function moveTask(id, newColumn) {
+    const task = tasks.find(t => t.id === id);
+    if (!task || task.column === newColumn) return;
+    task.column = newColumn;
+    render();
+  }
+
+  // ---------------- Drag and drop (Checkpoint 3) ----------------
+  // Wired once on the static column elements (they're not re-created on render).
+
+  COLUMNS.forEach(col => {
+    const columnEl = document.querySelector(`.column[data-column="${col.id}"]`);
+
+    columnEl.addEventListener('dragover', e => {
+      e.preventDefault(); // required to allow dropping
+      columnEl.classList.add('drag-over');
+    });
+
+    columnEl.addEventListener('dragleave', () => {
+      columnEl.classList.remove('drag-over');
+    });
+
+    columnEl.addEventListener('drop', e => {
+      e.preventDefault();
+      columnEl.classList.remove('drag-over');
+      if (draggedId) moveTask(draggedId, col.id);
+    });
+  });
 
   // ---------------- Add / edit modal ----------------
 
@@ -220,10 +262,5 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (!taskModal.hidden) closeTaskModal();
-      if (!deleteModal.hidden) closeDeleteModal();
-    }
-  });
-
-  render();
+      if (!taskModal.hidden)
 })();

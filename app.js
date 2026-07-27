@@ -40,6 +40,10 @@
     { id: 'done', listEl: 'listDone', countEl: 'countDone' },
   ];
 
+  let nextId = 5;       // next free id for newly added tasks
+  let editingId = null;   // id of task open in the modal (null = "add" mode)
+  let deletingId = null;  // id of task pending delete confirmation
+
   function render() {
     COLUMNS.forEach(col => {
       const list = document.getElementById(col.listEl);
@@ -47,7 +51,7 @@
 
       const colTasks = tasks.filter(t => t.column === col.id);
 
-      list.innerHTML = ''; 
+      list.innerHTML = '';
       colTasks.forEach(task => list.appendChild(buildCard(task)));
 
       countBadge.textContent = String(colTasks.length);
@@ -79,11 +83,147 @@
     tag.dataset.p = task.priority;
     tag.textContent = PRIORITY_LABEL[task.priority] || task.priority;
 
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'icon-btn';
+    editBtn.textContent = 'Düzəlt';
+    editBtn.addEventListener('click', () => openTaskModal(task.id));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'icon-btn';
+    delBtn.textContent = 'Sil';
+    delBtn.addEventListener('click', () => openDeleteModal(task.id));
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
     footer.appendChild(tag);
+    footer.appendChild(actions);
     card.appendChild(footer);
 
     return card;
   }
+
+  // ---------------- Mutations ----------------
+
+  function addTask(data) {
+    tasks.push({ id: nextId++, ...data });
+    render();
+  }
+
+  function updateTask(id, data) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    Object.assign(task, data);
+    render();
+  }
+
+  function deleteTask(id) {
+    const index = tasks.findIndex(t => t.id === id);
+    if (index !== -1) tasks.splice(index, 1);
+    render();
+  }
+
+  // ---------------- Add / edit modal ----------------
+
+  const taskModal = document.getElementById('taskModal');
+  const taskForm = document.getElementById('taskForm');
+  const titleInput = document.getElementById('taskTitle');
+  const descInput = document.getElementById('taskDesc');
+  const priorityInput = document.getElementById('taskPriority');
+  const columnInput = document.getElementById('taskColumn');
+  const formError = document.getElementById('formError');
+  const modalTitle = document.getElementById('modalTitle');
+
+  function openTaskModal(id = null) {
+    editingId = id;
+    formError.hidden = true;
+    taskForm.reset();
+
+    if (id) {
+      const task = tasks.find(t => t.id === id);
+      modalTitle.textContent = 'Tapşırığı redaktə et';
+      titleInput.value = task.title;
+      descInput.value = task.description;
+      priorityInput.value = task.priority;
+      columnInput.value = task.column;
+    } else {
+      modalTitle.textContent = 'Yeni tapşırıq';
+      priorityInput.value = 'medium';
+      columnInput.value = 'todo';
+    }
+
+    taskModal.hidden = false;
+    titleInput.focus();
+  }
+
+  function closeTaskModal() {
+    taskModal.hidden = true;
+    editingId = null;
+  }
+
+  taskForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+
+    if (!title) {
+      formError.textContent = 'Başlıq boş ola bilməz.';
+      formError.hidden = false;
+      return;
+    }
+
+    const data = {
+      title,
+      description: descInput.value.trim(),
+      priority: priorityInput.value,
+      column: columnInput.value,
+    };
+
+    if (editingId) updateTask(editingId, data);
+    else addTask(data);
+
+    closeTaskModal();
+  });
+
+  document.getElementById('addTaskBtn').addEventListener('click', () => openTaskModal(null));
+  document.getElementById('cancelBtn').addEventListener('click', closeTaskModal);
+  taskModal.addEventListener('click', e => {
+    if (e.target === taskModal) closeTaskModal();
+  });
+
+  // ---------------- Delete confirm modal ----------------
+
+  const deleteModal = document.getElementById('deleteModal');
+
+  function openDeleteModal(id) {
+    deletingId = id;
+    deleteModal.hidden = false;
+  }
+
+  function closeDeleteModal() {
+    deleteModal.hidden = true;
+    deletingId = null;
+  }
+
+  document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
+  document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
+    if (deletingId) deleteTask(deletingId);
+    closeDeleteModal();
+  });
+  deleteModal.addEventListener('click', e => {
+    if (e.target === deleteModal) closeDeleteModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!taskModal.hidden) closeTaskModal();
+      if (!deleteModal.hidden) closeDeleteModal();
+    }
+  });
 
   render();
 })();

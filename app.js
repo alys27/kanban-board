@@ -43,9 +43,9 @@
   ];
 
   let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-  let editingId = null;  
-  let deletingId = null;  
-  let draggedId = null;  
+  let editingId = null;   // id of task open in the modal (null = "add" mode)
+  let deletingId = null;  // id of task pending delete confirmation
+  let draggedId = null;   // id of task currently being dragged
   let filters = { search: '', priority: 'all' };
 
   function render() {
@@ -70,6 +70,11 @@
       countBadge.textContent = String(colTasks.length);
     });
   }
+
+  // NOTE (Checkpoint 6 — XSS protection): every user-provided string (title,
+  // description) is written via textContent inside buildCard(), never via
+  // innerHTML. So a task titled e.g. `<script>alert(1)</script>` renders as
+  // inert plain text instead of executing or breaking the layout.
 
   function buildCard(task) {
     const card = document.createElement('article');
@@ -133,6 +138,7 @@
     return card;
   }
 
+  // ---------------- Mutations ----------------
 
   function addTask(data) {
     tasks.push({ id: nextId++, ...data });
@@ -163,13 +169,27 @@
     render();
   }
 
- 
+  function normalizedTitle(str) {
+    return str.trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function isDuplicate(title, column, ignoreId = null) {
+    const norm = normalizedTitle(title);
+    return tasks.some(t =>
+      t.id !== ignoreId &&
+      t.column === column &&
+      normalizedTitle(t.title) === norm
+    );
+  }
+
+  // ---------------- Drag and drop (Checkpoint 3) ----------------
+  // Wired once on the static column elements (they're not re-created on render).
 
   COLUMNS.forEach(col => {
     const columnEl = document.querySelector(`.column[data-column="${col.id}"]`);
 
     columnEl.addEventListener('dragover', e => {
-      e.preventDefault(); 
+      e.preventDefault(); // required to allow dropping
       columnEl.classList.add('drag-over');
     });
 
@@ -184,7 +204,7 @@
     });
   });
 
-
+  // ---------------- Search & filter (Checkpoint 5) ----------------
 
   document.getElementById('searchInput').addEventListener('input', e => {
     filters.search = e.target.value;
@@ -196,7 +216,7 @@
     render();
   });
 
-
+  // ---------------- Add / edit modal ----------------
 
   const taskModal = document.getElementById('taskModal');
   const taskForm = document.getElementById('taskForm');
@@ -244,11 +264,18 @@
       return;
     }
 
+    const column = columnInput.value;
+    if (isDuplicate(title, column, editingId)) {
+      formError.textContent = 'Bu sütunda eyni başlıqlı tapşırıq artıq mövcuddur.';
+      formError.hidden = false;
+      return;
+    }
+
     const data = {
       title,
       description: descInput.value.trim(),
       priority: priorityInput.value,
-      column: columnInput.value,
+      column,
     };
 
     if (editingId) updateTask(editingId, data);
@@ -263,7 +290,7 @@
     if (e.target === taskModal) closeTaskModal();
   });
 
-
+  // ---------------- Delete confirm modal ----------------
 
   const deleteModal = document.getElementById('deleteModal');
 

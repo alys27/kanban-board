@@ -3,36 +3,38 @@
 
   const PRIORITY_LABEL = { high: 'Yüksək', medium: 'Orta', low: 'Aşağı' };
 
-  const tasks = [
-    {
-      id: 1,
-      title: 'task 1',
-      description: 'Layihə strukturunu qur',
-      priority: 'medium',
-      column: 'done',
-    },
-    {
-      id: 2,
-      title: 'task 2',
-      description: 'Sürükləmə funksionallığını yaz',
-      priority: 'high',
-      column: 'doing',
-    },
-    {
-      id: 3,
-      title: 'task 3',
-      description: 'localStorage inteqrasiyası',
-      priority: 'medium',
-      column: 'todo',
-    },
-    {
-      id: 4,
-      title: 'task 4',
-      description: 'Axtarış və filtri əlavə et',
-      priority: 'low',
-      column: 'todo',
-    },
-  ];
+  const STORAGE_KEY = 'kanban-board-tasks';
+
+  function seedTasks() {
+    return [
+      { id: 1, title: 'task 1', description: 'Layihə strukturunu qur', priority: 'medium', column: 'done' },
+      { id: 2, title: 'task 2', description: 'Sürükləmə funksionallığını yaz', priority: 'high', column: 'doing' },
+      { id: 3, title: 'task 3', description: 'localStorage inteqrasiyası', priority: 'medium', column: 'todo' },
+      { id: 4, title: 'task 4', description: 'Axtarış və filtri əlavə et', priority: 'low', column: 'todo' },
+    ];
+  }
+
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return seedTasks();
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : seedTasks();
+    } catch (err) {
+      console.error('Tapşırıqları yükləmək mümkün olmadı:', err);
+      return seedTasks();
+    }
+  }
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (err) {
+      console.error('Yadda saxlamaq mümkün olmadı:', err);
+    }
+  }
+
+  const tasks = loadTasks();
 
   const COLUMNS = [
     { id: 'todo', listEl: 'listTodo', countEl: 'countTodo' },
@@ -40,7 +42,7 @@
     { id: 'done', listEl: 'listDone', countEl: 'countDone' },
   ];
 
-  let nextId = 5;       // next free id for newly added tasks
+  let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
   let editingId = null;   // id of task open in the modal (null = "add" mode)
   let deletingId = null;  // id of task pending delete confirmation
   let draggedId = null;   // id of task currently being dragged
@@ -125,6 +127,7 @@
 
   function addTask(data) {
     tasks.push({ id: nextId++, ...data });
+    saveTasks();
     render();
   }
 
@@ -132,12 +135,14 @@
     const task = tasks.find(t => t.id === id);
     if (!task) return;
     Object.assign(task, data);
+    saveTasks();
     render();
   }
 
   function deleteTask(id) {
     const index = tasks.findIndex(t => t.id === id);
     if (index !== -1) tasks.splice(index, 1);
+    saveTasks();
     render();
   }
 
@@ -145,6 +150,7 @@
     const task = tasks.find(t => t.id === id);
     if (!task || task.column === newColumn) return;
     task.column = newColumn;
+    saveTasks();
     render();
   }
 
@@ -262,5 +268,10 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (!taskModal.hidden)
+      if (!taskModal.hidden) closeTaskModal();
+      if (!deleteModal.hidden) closeDeleteModal();
+    }
+  });
+
+  render();
 })();

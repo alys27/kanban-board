@@ -43,16 +43,26 @@
   ];
 
   let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-  let editingId = null;   // id of task open in the modal (null = "add" mode)
-  let deletingId = null;  // id of task pending delete confirmation
-  let draggedId = null;   // id of task currently being dragged
+  let editingId = null;  
+  let deletingId = null;  
+  let draggedId = null;  
+  let filters = { search: '', priority: 'all' };
 
   function render() {
+    const search = filters.search.trim().toLowerCase();
+
     COLUMNS.forEach(col => {
       const list = document.getElementById(col.listEl);
       const countBadge = document.getElementById(col.countEl);
 
-      const colTasks = tasks.filter(t => t.column === col.id);
+      const colTasks = tasks
+        .filter(t => t.column === col.id)
+        .filter(t => filters.priority === 'all' || t.priority === filters.priority)
+        .filter(t =>
+          !search ||
+          t.title.toLowerCase().includes(search) ||
+          t.description.toLowerCase().includes(search)
+        );
 
       list.innerHTML = '';
       colTasks.forEach(task => list.appendChild(buildCard(task)));
@@ -123,7 +133,6 @@
     return card;
   }
 
-  // ---------------- Mutations ----------------
 
   function addTask(data) {
     tasks.push({ id: nextId++, ...data });
@@ -154,14 +163,13 @@
     render();
   }
 
-  // ---------------- Drag and drop (Checkpoint 3) ----------------
-  // Wired once on the static column elements (they're not re-created on render).
+ 
 
   COLUMNS.forEach(col => {
     const columnEl = document.querySelector(`.column[data-column="${col.id}"]`);
 
     columnEl.addEventListener('dragover', e => {
-      e.preventDefault(); // required to allow dropping
+      e.preventDefault(); 
       columnEl.classList.add('drag-over');
     });
 
@@ -176,7 +184,19 @@
     });
   });
 
-  // ---------------- Add / edit modal ----------------
+
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    filters.search = e.target.value;
+    render();
+  });
+
+  document.getElementById('priorityFilter').addEventListener('change', e => {
+    filters.priority = e.target.value;
+    render();
+  });
+
+
 
   const taskModal = document.getElementById('taskModal');
   const taskForm = document.getElementById('taskForm');
@@ -243,7 +263,7 @@
     if (e.target === taskModal) closeTaskModal();
   });
 
-  // ---------------- Delete confirm modal ----------------
+
 
   const deleteModal = document.getElementById('deleteModal');
 

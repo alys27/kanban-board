@@ -65,7 +65,17 @@
         );
 
       list.innerHTML = '';
-      colTasks.forEach(task => list.appendChild(buildCard(task)));
+
+      if (colTasks.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-slot';
+        empty.textContent = (search || filters.priority !== 'all')
+          ? 'Uyğun tapşırıq yoxdur'
+          : 'Bura tapşırıq sürüklə';
+        list.appendChild(empty);
+      } else {
+        colTasks.forEach(task => list.appendChild(buildCard(task)));
+      }
 
       countBadge.textContent = String(colTasks.length);
     });
@@ -182,6 +192,15 @@
     );
   }
 
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+  }
+
   // ---------------- Drag and drop (Checkpoint 3) ----------------
   // Wired once on the static column elements (they're not re-created on render).
 
@@ -281,6 +300,7 @@
     if (editingId) updateTask(editingId, data);
     else addTask(data);
 
+    showToast(editingId ? 'Tapşırıq yeniləndi.' : 'Tapşırıq əlavə edildi.');
     closeTaskModal();
   });
 
@@ -306,7 +326,10 @@
 
   document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
   document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
-    if (deletingId) deleteTask(deletingId);
+    if (deletingId) {
+      deleteTask(deletingId);
+      showToast('Tapşırıq silindi.');
+    }
     closeDeleteModal();
   });
   deleteModal.addEventListener('click', e => {

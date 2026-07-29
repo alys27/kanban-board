@@ -5,7 +5,7 @@
   --paper: #FDF6ED;
   --paper-shadow: #DCCFC0;
 
-  --ink: #47543F;       
+  --ink: #47543F;       /* derived darker shade of #778873, for readable text */
   --ink-soft: #778873;
   --muted: #778873;
 
@@ -39,7 +39,7 @@ body {
   padding: 36px 24px 64px;
 }
 
-
+/* ---------- Header ---------- */
 
 .board-header {
   display: flex;
@@ -105,7 +105,7 @@ body {
 #addTaskBtn:hover { filter: brightness(1.1); }
 #addTaskBtn:active { transform: translateY(1px); }
 
-
+/* ---------- Board columns ---------- */
 
 .board {
   display: grid;
@@ -175,7 +175,33 @@ body {
   min-height: 40px;
 }
 
+.empty-slot {
+  margin: 0;
+  border: 1.5px dashed var(--panel);
+  border-radius: 6px;
+  padding: 18px 10px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-family: var(--font-mono);
+}
 
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-family: var(--font-body);
+  padding: 10px 18px;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(71, 84, 63, 0.3);
+  z-index: 60;
+}
+
+/* ---------- Task card ---------- */
 
 .task-card {
   position: relative;
@@ -259,6 +285,7 @@ body {
 }
 .icon-btn:hover { background: rgba(71, 84, 63, 0.08); color: var(--ink); }
 
+/* ---------- Modals ---------- */
 
 .modal-overlay {
   position: fixed;
@@ -380,6 +407,7 @@ body {
 }
 #deleteConfirmBtn:hover { filter: brightness(1.15); }
 
+/* ---------- Responsive ---------- */
 
 @media (max-width: 860px) {
   .board { grid-template-columns: 1fr; }

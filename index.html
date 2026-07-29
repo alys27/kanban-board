@@ -62,7 +62,7 @@
 
   </div>
 
- 
+  <!-- Add / edit task modal -->
   <div class="modal-overlay" id="taskModal" hidden>
     <div class="modal-card">
       <h2 id="modalTitle">Yeni tapşırıq</h2>
@@ -74,7 +74,7 @@
         </label>
 
         <label class="field">
-          <span>Təsvir</span>
+          <span>Təsvir (istəyə bağlı)</span>
           <textarea id="taskDesc" rows="3" maxlength="400"></textarea>
         </label>
 
@@ -108,7 +108,7 @@
     </div>
   </div>
 
- 
+  <!-- Delete confirm modal -->
   <div class="modal-overlay" id="deleteModal" hidden>
     <div class="modal-card modal-card--small">
       <h2>Tapşırığı sil?</h2>
@@ -119,6 +119,8 @@
       </div>
     </div>
   </div>
+
+  <div class="toast" id="toast" hidden></div>
 
   <script src="app.js"></script>
 </body>

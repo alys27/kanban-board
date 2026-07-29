@@ -5,7 +5,7 @@
   --paper: #FDF6ED;
   --paper-shadow: #DCCFC0;
 
-  --ink: #47543F;       /* derived darker shade of #778873, for readable text */
+  --ink: #47543F;      
   --ink-soft: #778873;
   --muted: #778873;
 
@@ -48,7 +48,7 @@ body {
 }
 
 .board-frame::before {
-  /* notebook margin rule */
+
   content: "";
   position: absolute;
   top: 0;
@@ -59,7 +59,7 @@ body {
 }
 
 .board-frame::after {
-  /* spiral-binding holes running down the gutter */
+
   content: "";
   position: absolute;
   top: 8px;
@@ -78,7 +78,7 @@ body {
   body { background-position: 0 140px; }
 }
 
-/* ---------- Header ---------- */
+
 
 .board-header {
   display: flex;
@@ -113,7 +113,7 @@ body {
   align-items: center;
 }
 
-/* ---------- Progress bar ---------- */
+
 
 .progress-wrap {
   display: flex;
@@ -177,7 +177,7 @@ body {
 #addTaskBtn:hover { filter: brightness(1.1); }
 #addTaskBtn:active { transform: translateY(1px); }
 
-/* ---------- Board columns ---------- */
+
 
 .board {
   display: grid;
@@ -291,7 +291,7 @@ body {
 }
 #toastUndoBtn:hover { background: rgba(255, 255, 255, 0.24); }
 
-/* ---------- Task card ---------- */
+
 
 .task-card {
   position: relative;
@@ -308,7 +308,7 @@ body {
 .task-card:hover { transform: rotate(0deg) translateY(-3px); }
 .task-card.dragging { opacity: 0.35; }
 
-/* folded paper corner, top-right — purely decorative */
+
 .task-card::after {
   content: "";
   position: absolute;
@@ -371,18 +371,18 @@ body {
   border-radius: 3px;
   font-weight: 500;
 }
-/* High: solid dark fill — heaviest visual weight */
+
 .priority-tag[data-p="high"] {
   background: var(--priority-high);
   color: #fff;
 }
-/* Medium: solid but lighter fill — dark text keeps contrast readable */
+
 .priority-tag[data-p="medium"] {
   background: var(--priority-medium);
   color: var(--ink);
   font-weight: 700;
 }
-/* Low: outline only, no fill — lightest visual weight */
+
 .priority-tag[data-p="low"] {
   background: transparent;
   border: 1.4px solid var(--priority-low);
@@ -405,7 +405,7 @@ body {
 }
 .icon-btn:hover { background: rgba(71, 84, 63, 0.08); color: var(--ink); }
 
-/* ---------- Modals ---------- */
+
 
 .modal-overlay {
   position: fixed;
@@ -527,7 +527,6 @@ body {
 }
 #deleteConfirmBtn:hover { filter: brightness(1.15); }
 
-/* ---------- Responsive ---------- */
 
 @media (max-width: 860px) {
   .board { grid-template-columns: 1fr; }
@@ -546,7 +545,7 @@ body {
   * { transition: none !important; }
 }
 
-/* ---------- Confetti (Tamamlandı celebration) ---------- */
+
 
 .confetti-piece {
   position: fixed;

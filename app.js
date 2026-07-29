@@ -6,12 +6,7 @@
   const STORAGE_KEY = 'kanban-board-tasks';
 
   function seedTasks() {
-    return [
-      { id: 1, title: 'task 1', description: 'Layihə strukturunu qur', priority: 'medium', column: 'done' },
-      { id: 2, title: 'task 2', description: 'Sürükləmə funksionallığını yaz', priority: 'high', column: 'doing' },
-      { id: 3, title: 'task 3', description: 'localStorage inteqrasiyası', priority: 'medium', column: 'todo' },
-      { id: 4, title: 'task 4', description: 'Axtarış və filtri əlavə et', priority: 'low', column: 'todo' },
-    ];
+    return [];
   }
 
   function loadTasks() {
@@ -43,9 +38,9 @@
   ];
 
   let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-  let editingId = null;   // id of task open in the modal (null = "add" mode)
-  let deletingId = null;  // id of task pending delete confirmation
-  let draggedId = null;   // id of task currently being dragged
+  let editingId = null;  
+  let deletingId = null; 
+  let draggedId = null;   
   let filters = { search: '', priority: 'all' };
 
   function render() {
@@ -92,10 +87,6 @@
     document.getElementById('progressLabel').textContent = percent + '%';
   }
 
-  // NOTE (Checkpoint 6 — XSS protection): every user-provided string (title,
-  // description) is written via textContent inside buildCard(), never via
-  // innerHTML. So a task titled e.g. `<script>alert(1)</script>` renders as
-  // inert plain text instead of executing or breaking the layout.
 
   function buildCard(task) {
     const card = document.createElement('article');
@@ -160,7 +151,7 @@
     return card;
   }
 
-  // ---------------- Mutations ----------------
+
 
   function addTask(data) {
     tasks.push({ id: nextId++, ...data });
@@ -256,14 +247,13 @@
     toastTimer = setTimeout(() => { toast.hidden = true; }, onUndo ? 4500 : 2200);
   }
 
-  // ---------------- Drag and drop (Checkpoint 3) ----------------
-  // Wired once on the static column elements (they're not re-created on render).
+
 
   COLUMNS.forEach(col => {
     const columnEl = document.querySelector(`.column[data-column="${col.id}"]`);
 
     columnEl.addEventListener('dragover', e => {
-      e.preventDefault(); // required to allow dropping
+      e.preventDefault(); 
       columnEl.classList.add('drag-over');
     });
 
@@ -278,7 +268,6 @@
     });
   });
 
-  // ---------------- Search & filter (Checkpoint 5) ----------------
 
   document.getElementById('searchInput').addEventListener('input', e => {
     filters.search = e.target.value;
@@ -290,7 +279,7 @@
     render();
   });
 
-  // ---------------- Add / edit modal ----------------
+
 
   const taskModal = document.getElementById('taskModal');
   const taskForm = document.getElementById('taskForm');
@@ -365,7 +354,7 @@
     if (e.target === taskModal) closeTaskModal();
   });
 
-  // ---------------- Delete confirm modal ----------------
+
 
   const deleteModal = document.getElementById('deleteModal');
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kanban Lövhə</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
     <header class="board-header">
       <div class="title-block">
         <h1>Kanban Lövhə</h1>
-        <p class="tagline">Tapşırıqları sürüşdür, önəm ver, vaxtında bitir.</p>
+        <p class="tagline" id="tagline">Tapşırıqları sürüşdür, önəm ver, vaxtında bitir.</p>
       </div>
 
       <div class="toolbar">
@@ -31,6 +31,13 @@
         <button type="button" id="addTaskBtn">+ Yeni tapşırıq</button>
       </div>
     </header>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0%</span>
+    </div>
 
     <main class="board" id="board">
 
@@ -112,7 +119,7 @@
   <div class="modal-overlay" id="deleteModal" hidden>
     <div class="modal-card modal-card--small">
       <h2>Tapşırığı sil?</h2>
-      <p>Bu əməliyyat geri qaytarıla bilməz.</p>
+      <p>Silinəndən sonra qısa müddət ərzində geri qaytara biləcəksən.</p>
       <div class="modal-actions">
         <button type="button" id="deleteCancelBtn">Ləğv et</button>
         <button type="button" id="deleteConfirmBtn">Sil</button>
@@ -120,7 +127,10 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" hidden>
+    <span id="toastMessage"></span>
+    <button type="button" id="toastUndoBtn" hidden>Geri qaytar</button>
+  </div>
 
   <script src="app.js"></script>
 </body>

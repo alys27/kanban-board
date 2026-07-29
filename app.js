@@ -79,6 +79,17 @@
 
       countBadge.textContent = String(colTasks.length);
     });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.column === 'done').length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    document.getElementById('progressFill').style.width = percent + '%';
+    document.getElementById('progressLabel').textContent = percent + '%';
   }
 
   // NOTE (Checkpoint 6 — XSS protection): every user-provided string (title,
@@ -92,6 +103,7 @@
     card.dataset.id = task.id;
     card.dataset.priority = task.priority;
     card.draggable = true;
+    card.style.setProperty('--tilt', (Math.random() * 3 - 1.5).toFixed(2) + 'deg');
 
     card.addEventListener('dragstart', e => {
       draggedId = task.id;
@@ -159,9 +171,11 @@
   function updateTask(id, data) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
+    const justCompleted = data.column === 'done' && task.column !== 'done';
     Object.assign(task, data);
     saveTasks();
     render();
+    if (justCompleted) launchConfetti();
   }
 
   function deleteTask(id) {
@@ -174,9 +188,27 @@
   function moveTask(id, newColumn) {
     const task = tasks.find(t => t.id === id);
     if (!task || task.column === newColumn) return;
+    const justCompleted = newColumn === 'done' && task.column !== 'done';
     task.column = newColumn;
     saveTasks();
     render();
+    if (justCompleted) launchConfetti();
+  }
+
+  function launchConfetti() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const colors = ['#778873', '#A1BC98', '#DCCFC0', '#47543F'];
+    for (let i = 0; i < 26; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = (Math.random() * 0.3) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 2000);
+    }
   }
 
   function normalizedTitle(str) {
@@ -192,13 +224,36 @@
     );
   }
 
+  function setGreeting() {
+    const hour = new Date().getHours();
+    let greeting;
+    if (hour >= 5 && hour < 12) greeting = 'Sabahınız xeyir!';
+    else if (hour >= 12 && hour < 18) greeting = 'Gününüz xeyir!';
+    else if (hour >= 18 && hour < 23) greeting = 'Axşamınız xeyir!';
+    else greeting = 'Gecəniz xeyir!';
+
+    document.getElementById('tagline').textContent =
+      `${greeting} Tapşırıqları sürüşdür, önəm ver, vaxtında bitir.`;
+  }
+
   let toastTimer = null;
-  function showToast(message) {
+  function showToast(message, onUndo = null) {
     const toast = document.getElementById('toast');
-    toast.textContent = message;
+    const messageEl = document.getElementById('toastMessage');
+    const undoBtn = document.getElementById('toastUndoBtn');
+
+    messageEl.textContent = message;
     toast.hidden = false;
+
+    undoBtn.hidden = !onUndo;
+    undoBtn.onclick = () => {
+      if (onUndo) onUndo();
+      toast.hidden = true;
+      clearTimeout(toastTimer);
+    };
+
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, onUndo ? 4500 : 2200);
   }
 
   // ---------------- Drag and drop (Checkpoint 3) ----------------
@@ -327,8 +382,19 @@
   document.getElementById('deleteCancelBtn').addEventListener('click', closeDeleteModal);
   document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
     if (deletingId) {
+      const index = tasks.findIndex(t => t.id === deletingId);
+      const removedTask = index !== -1 ? { ...tasks[index] } : null;
+
       deleteTask(deletingId);
-      showToast('Tapşırıq silindi.');
+
+      showToast('Tapşırıq silindi.', removedTask
+        ? () => {
+            tasks.splice(Math.min(index, tasks.length), 0, removedTask);
+            saveTasks();
+            render();
+          }
+        : null
+      );
     }
     closeDeleteModal();
   });
@@ -343,5 +409,6 @@
     }
   });
 
+  setGreeting();
   render();
 })();
